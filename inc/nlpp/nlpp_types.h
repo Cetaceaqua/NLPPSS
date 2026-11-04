@@ -55,7 +55,8 @@ namespace nlpp
     {
         READING_SLOT_LAST_NAME  = 0, // 0x281 LastNameReading (ぷれいや)
         READING_SLOT_FIRST_NAME = 1, // 0x285 FirstNameReading (たろう)
-        READING_SLOT_SUFFIX     = 2, // 0x289 SuffixReading (たろーくん / ちゃん)
+        READING_SLOT_DYNAMIC    = 2, // 0x289 DynamicReading (直呼名字 / 君酱组合)
+        READING_SLOT_SUFFIX     = 2, // 兼容旧命名
         READING_SLOT_PRESET     = 3, // 0x28D PresetReading (ダーリン, 先輩, etc.)
         READING_SLOT_CUSTOM     = 4  // 0x291 CustomReading (30000+, 40000+, 50000+)
     };

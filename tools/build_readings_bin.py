@@ -203,12 +203,12 @@ def determine_slots(rid, base_reading, final_reading, suffix):
         slot_mask = 0x08 # Slot 3
         return slot_mask, heroine_mask
 
-    # Slot 2: Suffix combinations (くん/ちゃん)
+    # Slot 2: Suffix combinations (くん/ちゃん) (DynamicReading)
     if suffix or (3181 <= rid <= 4717) or (4970 <= rid <= 5063) or (5126 <= rid <= 5187):
-        slot_mask = 0x04 # Slot 2
+        slot_mask = 0x04 # Slot 2 (DynamicReading - Suffix combination)
         return slot_mask, heroine_mask
 
-    # Slot 0 / 1: 3,495 Base readings
+    # Slot 0 / 1 / 2: 3,495 Base readings (Slot 0 LastName, Slot 1 FirstName, Slot 2 DynamicReading direct call)
     is_base = (
         (0 <= rid <= 957) or
         (968 <= rid <= 1365) or
@@ -219,13 +219,13 @@ def determine_slots(rid, base_reading, final_reading, suffix):
         (5064 <= rid <= 5125)
     )
     if is_base:
-        slot_mask = 0x03 # Slot 0 (LastName) & Slot 1 (FirstName)
+        slot_mask = 0x07 # Slot 0 (LastName), Slot 1 (FirstName), Slot 2 (DynamicReading direct call)
         # Bit 7: Suffix capability badge (1,787 items)
         if base_reading in suffix_base_texts or (5064 <= rid <= 5125) or (4876 <= rid <= 4969):
             slot_mask |= 0x80
 
     if slot_mask == 0:
-        slot_mask = 0x03
+        slot_mask = 0x07
 
     return slot_mask, heroine_mask
 
@@ -254,7 +254,9 @@ preset_count = sum(1 for e in entries if e['slot_mask'] & 0x08)
 suffix_support_count = sum(1 for e in entries if (e['slot_mask'] & 0x03) and (e['slot_mask'] & 0x80))
 base_count = sum(1 for e in entries if (e['slot_mask'] & 0x03))
 print(f"Preset titles (Slot 3): {preset_count} (expected 24)")
+dynamic_count = sum(1 for e in entries if e['slot_mask'] & 0x04)
 print(f"Base titles (Slot 0/1): {base_count} (expected 3495)")
+print(f"Dynamic titles (Slot 2): {dynamic_count} (expected 5164)")
 print(f"Base titles supporting suffix: {suffix_support_count}")
 
 # Binary format:

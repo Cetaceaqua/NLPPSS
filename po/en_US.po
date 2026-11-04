@@ -30,8 +30,8 @@ msgstr "0 Last Name Reading"
 msgid "1 名字读音"
 msgstr "1 First Name Reading"
 
-msgid "2 后缀读音"
-msgstr "2 Suffix Reading"
+msgid "2 可变读音"
+msgstr "2 Dynamic Reading"
 
 msgid "3 预设读音"
 msgstr "3 Preset Reading"

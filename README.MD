@@ -31,7 +31,7 @@ NLPPSS - NEWラブプラス+ Save Studio
   - Edit last name, first name, and handle nickname (HN).
   - Edit birthday, blood type, hometown, and pronoun (Ore/Boku).
   - Edit carryover badges (Love Plus, Love Plus+, NEW Love Plus).
-  - Edit last name reading, first name reading, suffix reading, preset reading, and custom reading, with quick search across all available readings.
+  - Edit last name reading, first name reading, dynamic reading, preset reading, and custom reading, with quick search across all available readings.
   - Edit hair length, hairstyle, and hair color, with real-time portrait preview; support custom RGB and HEX hair colors with automatic specular highlight matching.
   - Edit total days and dating days.
   - Edit fitness, knowledge, sensibility, and charm values.

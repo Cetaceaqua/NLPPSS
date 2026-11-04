@@ -30,8 +30,8 @@ msgstr "0 姓氏讀音"
 msgid "1 名字读音"
 msgstr "1 名字讀音"
 
-msgid "2 后缀读音"
-msgstr "2 後綴讀音"
+msgid "2 可变读音"
+msgstr "2 可變讀音"
 
 msgid "3 预设读音"
 msgstr "3 預設讀音"

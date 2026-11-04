@@ -685,7 +685,7 @@ namespace ui
 
             s_editorMenu.addOpt(std::string(getTxt("0 姓氏读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(0, sd.stats.readings[0]), 300);
             s_editorMenu.addOpt(std::string(getTxt("1 名字读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(1, sd.stats.readings[1]), 300);
-            s_editorMenu.addOpt(std::string(getTxt("2 后缀读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(2, sd.stats.readings[2]), 300);
+            s_editorMenu.addOpt(std::string(getTxt("2 可变读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(2, sd.stats.readings[2]), 300);
             s_editorMenu.addOpt(std::string(getTxt("3 预设读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(3, sd.stats.readings[3]), 300);
             s_editorMenu.addOpt(std::string(getTxt("4 特殊读音")) + ": " + nlpp::Dict::getReadingSlotDisplay(4, sd.stats.readings[4]), 300);
 
@@ -1612,7 +1612,7 @@ namespace ui
                     s_editorSubMenu.setMaxVisible(10);
                     s_editorSubMenu.addOpt(getTxt("0 姓氏读音"), 300);
                     s_editorSubMenu.addOpt(getTxt("1 名字读音"), 300);
-                    s_editorSubMenu.addOpt(getTxt("2 后缀读音"), 300);
+                    s_editorSubMenu.addOpt(getTxt("2 可变读音"), 300);
                     s_editorSubMenu.addOpt(getTxt("3 预设读音"), 300);
                     s_editorSubMenu.addOpt(getTxt("4 特殊读音"), 300);
                     s_editorSubMenu.setSelected(std::min((int)sd.stats.currentSelector, 4));
@@ -1664,7 +1664,7 @@ namespace ui
                         }
                     }
                 }
-                else if (sel == 3) // 2 后缀称呼 (SuffixReading)
+                else if (sel == 3) // 2 可变读音 (DynamicReading)
                 {
                     s_targetCallIndex = 2;
                     std::string query;
@@ -1693,12 +1693,17 @@ namespace ui
                         s_editorSubMenu.reset();
                         s_editorSubMenu.setPaging(true);
                         s_editorSubMenu.setMaxVisible(10);
-                        for (const auto *r : s_curReadingMatches)
+                        int curSel = 0;
+                        for (size_t i = 0; i < s_curReadingMatches.size(); ++i)
                         {
+                            if (s_curReadingMatches[i]->id == sd.stats.readings[2]) curSel = (int)i;
+                            const auto *r = s_curReadingMatches[i];
                             std::string itemText = r->text;
                             if (!r->romaji.empty()) itemText += " (" + r->romaji + ")";
+                            if (r->slot_mask & 0x80) itemText += " ★";
                             s_editorSubMenu.addOpt(itemText, 300);
                         }
+                        s_editorSubMenu.setSelected(curSel);
                     }
                 }
                 else if (sel == 4)
@@ -1912,7 +1917,7 @@ namespace ui
                      getTxt("当前使用"), (int)sd.stats.currentSelector, nlpp::Dict::getReadingSlotDisplay(sd.stats.currentSelector < 5 ? sd.stats.currentSelector : 0, sd.stats.readings[sd.stats.currentSelector < 5 ? sd.stats.currentSelector : 0]).c_str(),
                      getTxt("0 姓氏读音"), nlpp::Dict::getReadingSlotDisplay(0, sd.stats.readings[0]).c_str(),
                      getTxt("1 名字读音"), nlpp::Dict::getReadingSlotDisplay(1, sd.stats.readings[1]).c_str(),
-                     getTxt("2 后缀读音"), nlpp::Dict::getReadingSlotDisplay(2, sd.stats.readings[2]).c_str(),
+                     getTxt("2 可变读音"), nlpp::Dict::getReadingSlotDisplay(2, sd.stats.readings[2]).c_str(),
                      getTxt("3 预设读音"), nlpp::Dict::getReadingSlotDisplay(3, sd.stats.readings[3]).c_str(),
                      getTxt("4 特殊读音"), nlpp::Dict::getReadingSlotDisplay(4, sd.stats.readings[4]).c_str());
             gfx::drawText(buf, 20, 36, GFX_DEPTH_DEFAULT, 0.5f, gfx::txtCont);

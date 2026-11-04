@@ -327,8 +327,8 @@ namespace nlpp
 
         std::unordered_set<uint16_t> seenIds;
 
-        // Phase 1: Candidate 0 (prolonged sound) for base readings (Slot 0 / Slot 1)
-        if ((slotMask & 0x03) != 0)
+        // Phase 1: Candidate 0 (prolonged sound) for base readings (Slot 0 / Slot 1 / Slot 2)
+        if ((slotMask & 0x07) != 0)
         {
             std::string firstChar;
             unsigned char c = (unsigned char)search[0];
