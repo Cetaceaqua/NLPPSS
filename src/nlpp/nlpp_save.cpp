@@ -351,6 +351,23 @@ namespace nlpp
         sd.profile.birthDay   = pbuf[0x85];
         sd.profile.blood      = (BloodType)pbuf[0x8C];
 
+        // Carryover Badges (savedata7/32/57, 170B)
+        int ctxFile = getSlotFile(FILE_BASE_PROFILE_CARD, slot);
+        if (m_fileLoaded[ctxFile] && m_files[ctxFile].size() >= 0x7D)
+        {
+            const uint8_t *cbuf = m_files[ctxFile].data();
+            uint32_t flags = *(const uint32_t *)&cbuf[0x38];
+            uint8_t a2 = 0;
+            if (flags & (1 << 1))      a2 = 1;
+            else if (flags & (1 << 2)) a2 = 2;
+            else if (flags & (1 << 0)) a2 = 3;
+            else                       a2 = 0;
+
+            sd.profile.badgeLP  = (a2 == 1 || a2 == 3);
+            sd.profile.badgeLPp = (a2 == 2 || a2 == 3);
+            sd.profile.badgeNLP = (cbuf[0x7C] != 0);
+        }
+
         // 2. Stats (savedata9/34/59, 960B)
         if (m_fileLoaded[statsFile] && m_files[statsFile].size() >= 960)
         {
@@ -694,9 +711,9 @@ namespace nlpp
         memset(&tbuf[0x4D], 0, 256);
         m_fileDirty[timeFile] = true;
 
-        // Most recently played slot timestamp update (savedata7/32/57 at 0x18 ~ 0x1F)
+        // Most recently played slot timestamp & carryover badges update (savedata7/32/57 at 0x18 ~ 0x7C)
         int ctxFile = getSlotFile(FILE_BASE_PROFILE_CARD, slot);
-        if (m_fileLoaded[ctxFile] && m_files[ctxFile].size() >= 0x20)
+        if (m_fileLoaded[ctxFile] && m_files[ctxFile].size() >= 0x7D)
         {
             uint8_t *ctxBuf = m_files[ctxFile].data();
             uint64_t maxTs = 0;
@@ -713,8 +730,35 @@ namespace nlpp
             if (currentTs <= maxTs && maxTs > 0)
             {
                 *(uint64_t *)&ctxBuf[0x18] = maxTs + 1;
-                m_fileDirty[ctxFile] = true;
             }
+
+            // Subobject version = 4
+            *(uint32_t *)&ctxBuf[0x34] = 4;
+
+            // Carryover flags (0x38..0x3B)
+            uint32_t flags = 0;
+            if (sd.profile.badgeLP && sd.profile.badgeLPp)
+            {
+                flags = 0x00000001; // Bit 0 -> a2 = 3 (LP & LP+ lit)
+            }
+            else if (sd.profile.badgeLP && !sd.profile.badgeLPp)
+            {
+                flags = 0x00000002; // Bit 1 -> a2 = 1 (LP lit)
+            }
+            else if (!sd.profile.badgeLP && sd.profile.badgeLPp)
+            {
+                flags = 0x0000000C; // Bit 2 | Bit 3 -> a2 = 2 (LP+ lit)
+            }
+            else
+            {
+                flags = 0x00000000;
+            }
+            *(uint32_t *)&ctxBuf[0x38] = flags;
+
+            // Direct 3DS badge (0x7C)
+            ctxBuf[0x7C] = sd.profile.badgeNLP ? 1 : 0;
+
+            m_fileDirty[ctxFile] = true;
         }
 
         // Sync appellations to savedata3 and savedata21

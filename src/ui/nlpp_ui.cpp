@@ -599,6 +599,7 @@ namespace ui
         ACTION_BLOOD_TYPE,
         ACTION_PREFECTURE,
         ACTION_PRONOUN,
+        ACTION_CARRYOVER,
         ACTION_CALL_SELECTOR,
         ACTION_READING_PICKER,
         ACTION_HAIR_LENGTH,
@@ -613,6 +614,25 @@ namespace ui
     static int s_targetCallIndex = 0;
 
     static int s_editorLastSel = 0;
+
+    static std::string getCarryoverSummary(const nlpp::PlayerProfile &prof)
+    {
+        if (prof.badgeLP && prof.badgeLPp && prof.badgeNLP)
+            return getTxt("全部");
+        if (prof.badgeLP && prof.badgeLPp)
+            return std::string(getTxt("爱相随")) + " & " + getTxt("爱相随+");
+        if (prof.badgeLP && prof.badgeNLP)
+            return std::string(getTxt("爱相随")) + " & " + getTxt("新爱相随");
+        if (prof.badgeLPp && prof.badgeNLP)
+            return std::string(getTxt("爱相随+")) + " & " + getTxt("新爱相随");
+        if (prof.badgeLP)
+            return getTxt("爱相随");
+        if (prof.badgeLPp)
+            return getTxt("爱相随+");
+        if (prof.badgeNLP)
+            return getTxt("新爱相随");
+        return getTxt("无");
+    }
 
     static std::string formatBirthday(uint8_t month, uint8_t day)
     {
@@ -649,6 +669,8 @@ namespace ui
             s_editorMenu.addOpt(std::string(getTxt("出身地")) + ": " + nlpp::Dict::getPrefectureName(sd.profile.prefecture), 300);
 
             s_editorMenu.addOpt(std::string(getTxt("自称")) + ": " + (sd.stats.firstPersonPronoun == 0 ? getTxt("咱 (Ore)") : getTxt("我 (Boku)")), 300);
+
+            s_editorMenu.addOpt(std::string(getTxt("继承徽章")) + ": " + getCarryoverSummary(sd.profile), 300);
 
             s_editorMenu.addOpt(getTxt("★ 重新加载"), 300);
             s_editorMenu.addOpt(getTxt("♥ 保存修改"), 300);
@@ -1304,6 +1326,27 @@ namespace ui
                     refreshEditorPageMenu();
                     return;
                 }
+                else if (s_subAction == ACTION_CARRYOVER)
+                {
+                    if (sel >= 0 && sel < 8)
+                    {
+                        switch (sel)
+                        {
+                            case 0: sd.profile.badgeLP = false; sd.profile.badgeLPp = false; sd.profile.badgeNLP = false; break;
+                            case 1: sd.profile.badgeLP = true;  sd.profile.badgeLPp = false; sd.profile.badgeNLP = false; break;
+                            case 2: sd.profile.badgeLP = false; sd.profile.badgeLPp = true;  sd.profile.badgeNLP = false; break;
+                            case 3: sd.profile.badgeLP = false; sd.profile.badgeLPp = false; sd.profile.badgeNLP = true;  break;
+                            case 4: sd.profile.badgeLP = true;  sd.profile.badgeLPp = true;  sd.profile.badgeNLP = false; break;
+                            case 5: sd.profile.badgeLP = true;  sd.profile.badgeLPp = false; sd.profile.badgeNLP = true;  break;
+                            case 6: sd.profile.badgeLP = false; sd.profile.badgeLPp = true;  sd.profile.badgeNLP = true;  break;
+                            case 7: sd.profile.badgeLP = true;  sd.profile.badgeLPp = true;  sd.profile.badgeNLP = true;  break;
+                        }
+                    }
+                    s_editorSubMenuOpen = false;
+                    s_subAction = ACTION_NONE;
+                    refreshEditorPageMenu();
+                    return;
+                }
                 else if (s_subAction == ACTION_CALL_SELECTOR)
                 {
                     sd.stats.currentSelector = sel;
@@ -1528,8 +1571,35 @@ namespace ui
                     s_editorSubMenu.addOpt(getTxt("我 (Boku)"), 300);
                     s_editorSubMenu.setSelected(sd.stats.firstPersonPronoun != 0 ? 1 : 0);
                 }
-                else if (sel == 7) { onConfirmReloadSlot(nullptr); }
-                else if (sel == 8) { onConfirmSaveSlot(nullptr); }
+                else if (sel == 7) // 继承徽章
+                {
+                    s_subAction = ACTION_CARRYOVER;
+                    s_editorSubMenuOpen = true;
+                    s_editorSubMenu.reset();
+                    s_editorSubMenu.setPaging(false);
+                    s_editorSubMenu.setMaxVisible(10);
+                    s_editorSubMenu.addOpt(getTxt("无"), 300);
+                    s_editorSubMenu.addOpt(getTxt("爱相随"), 300);
+                    s_editorSubMenu.addOpt(getTxt("爱相随+"), 300);
+                    s_editorSubMenu.addOpt(getTxt("新爱相随"), 300);
+                    s_editorSubMenu.addOpt(std::string(getTxt("爱相随")) + " & " + getTxt("爱相随+"), 300);
+                    s_editorSubMenu.addOpt(std::string(getTxt("爱相随")) + " & " + getTxt("新爱相随"), 300);
+                    s_editorSubMenu.addOpt(std::string(getTxt("爱相随+")) + " & " + getTxt("新爱相随"), 300);
+                    s_editorSubMenu.addOpt(getTxt("全部"), 300);
+
+                    int cur = 0;
+                    if (sd.profile.badgeLP && sd.profile.badgeLPp && sd.profile.badgeNLP) cur = 7;
+                    else if (!sd.profile.badgeLP && sd.profile.badgeLPp && sd.profile.badgeNLP) cur = 6;
+                    else if (sd.profile.badgeLP && !sd.profile.badgeLPp && sd.profile.badgeNLP) cur = 5;
+                    else if (sd.profile.badgeLP && sd.profile.badgeLPp && !sd.profile.badgeNLP) cur = 4;
+                    else if (!sd.profile.badgeLP && !sd.profile.badgeLPp && sd.profile.badgeNLP) cur = 3;
+                    else if (!sd.profile.badgeLP && sd.profile.badgeLPp && !sd.profile.badgeNLP) cur = 2;
+                    else if (sd.profile.badgeLP && !sd.profile.badgeLPp && !sd.profile.badgeNLP) cur = 1;
+                    else cur = 0;
+                    s_editorSubMenu.setSelected(cur);
+                }
+                else if (sel == 8) { onConfirmReloadSlot(nullptr); }
+                else if (sel == 9) { onConfirmSaveSlot(nullptr); }
             }
             else if (s_editorPage == 1) // 玩家读音
             {
@@ -1816,15 +1886,17 @@ namespace ui
         {
             std::string bdayStr = formatBirthday(sd.profile.birthMonth, sd.profile.birthDay);
             std::string pronounStr = (sd.stats.firstPersonPronoun == 0) ? getTxt("咱 (Ore)") : getTxt("我 (Boku)");
-            char buf[320];
+            std::string badgeStr = getCarryoverSummary(sd.profile);
+            char buf[384];
             snprintf(buf, sizeof(buf),
-                     "%s: %s %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s",
+                     "%s: %s %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s",
                      getTxt("姓名"), sd.profile.lastName.c_str(), sd.profile.firstName.c_str(),
                      getTxt("通讯昵称(HN)"), sd.profile.hn.c_str(),
                      getTxt("生日"), bdayStr.c_str(),
                      getTxt("血型"), nlpp::Dict::getBloodTypeName(sd.profile.blood),
                      getTxt("出身地"), nlpp::Dict::getPrefectureName(sd.profile.prefecture),
-                     getTxt("自称"), pronounStr.c_str());
+                     getTxt("自称"), pronounStr.c_str(),
+                     getTxt("继承徽章"), badgeStr.c_str());
             gfx::drawText(buf, 20, 36, GFX_DEPTH_DEFAULT, 0.5f, gfx::txtCont);
         }
         else if (s_editorPage == 1)

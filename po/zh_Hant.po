@@ -153,6 +153,9 @@ msgstr "假名"
 msgid "全宇宙的二人"
 msgstr "全宇宙的二人"
 
+msgid "全部"
+msgstr "全部"
+
 msgid "关"
 msgstr "關"
 
@@ -447,6 +450,9 @@ msgstr "數位版"
 msgid "新潟县"
 msgstr "新潟縣"
 
+msgid "新爱相随"
+msgstr "新愛相隨"
+
 msgid "无"
 msgstr "無"
 
@@ -588,6 +594,12 @@ msgstr "熟練的二人"
 msgid "爱媛县"
 msgstr "愛媛縣"
 
+msgid "爱相随"
+msgstr "愛相隨"
+
+msgid "爱相随+"
+msgstr "愛相隨+"
+
 msgid "爱知县"
 msgstr "愛知縣"
 
@@ -710,6 +722,9 @@ msgstr "紫色"
 
 msgid "绝代的二人"
 msgstr "絕代的二人"
+
+msgid "继承徽章"
+msgstr "繼承徽章"
 
 msgid "群马县"
 msgstr "群馬縣"

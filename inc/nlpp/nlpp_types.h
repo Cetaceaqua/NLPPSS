@@ -111,6 +111,11 @@ namespace nlpp
         uint8_t birthDay = 1;
         BloodType blood = BLOOD_A;
         uint16_t prefecture = 0; // 0..46, 0xFFFF is empty
+
+        // Carryover Badges (savedata7/32/57)
+        bool badgeLP = false;  // DS LovePlus (2009)
+        bool badgeLPp = false; // DS LovePlus+ (2010)
+        bool badgeNLP = false; // 3DS NEW LovePlus (2012)
     };
 
     // Boyfriend Stats & System Data (savedata9/34/59)

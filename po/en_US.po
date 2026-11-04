@@ -153,6 +153,9 @@ msgstr "Kana"
 msgid "全宇宙的二人"
 msgstr "Universal Pair"
 
+msgid "全部"
+msgstr "All"
+
 msgid "关"
 msgstr "OFF"
 
@@ -447,6 +450,9 @@ msgstr "Digital"
 msgid "新潟县"
 msgstr "Niigata"
 
+msgid "新爱相随"
+msgstr "NEW Love Plus"
+
 msgid "无"
 msgstr "None"
 
@@ -588,6 +594,12 @@ msgstr "Seasoned Pair"
 msgid "爱媛县"
 msgstr "Ehime"
 
+msgid "爱相随"
+msgstr "Love Plus"
+
+msgid "爱相随+"
+msgstr "Love Plus+"
+
 msgid "爱知县"
 msgstr "Aichi"
 
@@ -710,6 +722,9 @@ msgstr "Purple"
 
 msgid "绝代的二人"
 msgstr "Matchless Pair"
+
+msgid "继承徽章"
+msgstr "Carryover Badges"
 
 msgid "群马县"
 msgstr "Gunma"
