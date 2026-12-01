@@ -180,7 +180,7 @@ namespace nlpp
     bool portraitLoadColorIndex(HeroineID heroine, int index)
     {
         if (!s_texInitialized) portraitInit();
-        if ((int)heroine < 0 || (int)heroine > 2 || index < 1 || index > 19) return false;
+        if ((int)heroine < 0 || (int)heroine > 2 || index < 0 || index > 19) return false;
 
         if (s_colorLoaded && s_curColorHeroine == heroine && s_curColorIndex == index)
         {
@@ -364,8 +364,15 @@ namespace nlpp
 
     std::vector<HairColorOption> getColorOptions(HeroineID heroine)
     {
+        (void)heroine;
         std::vector<HairColorOption> opts;
-        opts.reserve(19);
+        opts.reserve(20);
+
+        HairColorOption defOpt;
+        defOpt.colorId = 0;
+        defOpt.portraitIndex = 0;
+        defOpt.displayName = getTxt("默认");
+        opts.push_back(defOpt);
 
         for (int i = 0; i < 19; ++i)
         {
@@ -397,15 +404,9 @@ namespace nlpp
 
     bool portraitLoadByColor(HeroineID heroine, uint8_t colorId)
     {
-        if (colorId < 1 || colorId > 19)
+        if (colorId > 19)
         {
-            // Default color from Section 7.2.5:
-            // Manaka: 黑 (Color 1)
-            // Rinko: 自然な茶系／黒っぽいＢ (Color 13)
-            // Nene: 自然な茶系／黄色っぽいＢ (Color 9)
-            if (heroine == HEROINE_RINKO) colorId = 13;
-            else if (heroine == HEROINE_NENE) colorId = 9;
-            else colorId = 1;
+            colorId = 0;
         }
         return portraitLoadColorIndex(heroine, colorId);
     }
@@ -425,6 +426,6 @@ namespace nlpp
         {
             return getTxt(s_colorNames[colorId - 1]);
         }
-        return getTxt("默认发色");
+        return getTxt("默认");
     }
 }

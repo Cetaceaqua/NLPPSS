@@ -1398,20 +1398,31 @@ namespace ui
                 {
                     if (sel >= 0 && sel < (int)s_curColorOptions.size())
                     {
-                        sd.girlfriend.hairColorId = s_curColorOptions[sel].colorId;
-                        const auto &def = nlpp::Dict::getHairColor(sd.girlfriend.hairColorId);
-                        sd.girlfriend.hairR = def.r;
-                        sd.girlfriend.hairG = def.g;
-                        sd.girlfriend.hairB = def.b;
-                        sd.girlfriend.nextHairColorId = sd.girlfriend.hairColorId;
-                        sd.girlfriend.nextHairR = def.r;
-                        sd.girlfriend.nextHairG = def.g;
-                        sd.girlfriend.nextHairB = def.b;
-                        sd.girlfriend.hairColorActive = 0x00; // 0x00 = activate dyeing
+                        uint8_t cid = s_curColorOptions[sel].colorId;
+                        sd.girlfriend.hairColorId = cid;
+                        uint8_t r = 0, g = 0, b = 0;
+                        if (cid == 0)
+                        {
+                            nlpp::Dict::getDefaultHairRGB(sd.girlfriend.heroine, r, g, b);
+                            sd.girlfriend.hairColorActive = 0xFF; // 0xFF = default initial state
+                        }
+                        else
+                        {
+                            const auto &def = nlpp::Dict::getHairColor(cid);
+                            r = def.r; g = def.g; b = def.b;
+                            sd.girlfriend.hairColorActive = 0x00; // 0x00 = activate dyeing
+                        }
+                        sd.girlfriend.hairR = r;
+                        sd.girlfriend.hairG = g;
+                        sd.girlfriend.hairB = b;
+                        sd.girlfriend.nextHairColorId = cid;
+                        sd.girlfriend.nextHairR = r;
+                        sd.girlfriend.nextHairG = g;
+                        sd.girlfriend.nextHairB = b;
 
-                        s_customR = def.r;
-                        s_customG = def.g;
-                        s_customB = def.b;
+                        s_customR = r;
+                        s_customG = g;
+                        s_customB = b;
                     }
                     s_editorSubMenuOpen = false;
                     s_subAction = ACTION_NONE;
@@ -1815,7 +1826,7 @@ namespace ui
                     {
                         s_editorSubMenu.addOpt(c.displayName, 300);
                     }
-                    s_editorSubMenu.setSelected(std::max(0, (int)sd.girlfriend.hairColorId - 1));
+                    s_editorSubMenu.setSelected(std::min(19, (int)sd.girlfriend.hairColorId));
                 }
                 else if (sel == 3) // 重置为初始发型
                 {

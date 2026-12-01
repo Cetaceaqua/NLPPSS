@@ -921,8 +921,8 @@ msgstr "鹿兒島縣"
 msgid "黑色"
 msgstr "黑色"
 
-msgid "默认发色"
-msgstr "預設髮色"
+msgid "默认"
+msgstr "預設"
 
 msgid "默认存档槽位"
 msgstr "預設存檔槽位"

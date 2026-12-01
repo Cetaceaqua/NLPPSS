@@ -921,8 +921,8 @@ msgstr "Kagoshima"
 msgid "黑色"
 msgstr "Black"
 
-msgid "默认发色"
-msgstr "Default Hair Color"
+msgid "默认"
+msgstr "Default"
 
 msgid "默认存档槽位"
 msgstr "Default Slot"
