@@ -1146,12 +1146,12 @@ namespace ui
 
     static void handleCustomColorUpdate(uint32_t down, uint32_t held)
     {
-        if (down & KEY_UP)
+        if (down & KEY_DUP)
         {
             if (s_customChannelSel > 0) s_customChannelSel--;
             else s_customChannelSel = 6;
         }
-        else if (down & KEY_DOWN)
+        else if (down & KEY_DDOWN)
         {
             if (s_customChannelSel < 6) s_customChannelSel++;
             else s_customChannelSel = 0;
