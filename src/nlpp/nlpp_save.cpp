@@ -653,9 +653,9 @@ namespace nlpp
         gbuf[0x4B3] = sd.girlfriend.hairR;
         gbuf[0x4B4] = sd.girlfriend.hairG;
         gbuf[0x4B5] = sd.girlfriend.hairB;
-        gbuf[0x4B6] = sd.girlfriend.hairR;
-        gbuf[0x4B7] = sd.girlfriend.hairG;
-        gbuf[0x4B8] = sd.girlfriend.hairB;
+        gbuf[0x4B6] = sd.girlfriend.nextHairR;
+        gbuf[0x4B7] = sd.girlfriend.nextHairG;
+        gbuf[0x4B8] = sd.girlfriend.nextHairB;
 
 
         // Hair RGB cache mirror

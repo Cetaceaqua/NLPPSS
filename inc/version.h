@@ -6,7 +6,7 @@
 #endif
 
 #ifndef APP_VERSION
-#define APP_VERSION "v1.3.5"
+#define APP_VERSION "v1.3.6"
 #endif
 
 #ifndef APP_DESCRIPTION

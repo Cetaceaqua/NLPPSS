@@ -1984,9 +1984,16 @@ namespace ui
             snprintf(buf, sizeof(buf), "HEX: #%02X%02X%02X", s_customR, s_customG, s_customB);
             gfx::drawText(buf, 20, 124, GFX_DEPTH_DEFAULT, 0.5f, gfx::txtCont);
 
-            uint8_t matchedId = nlpp::Dict::matchClosestColorId(s_customR, s_customG, s_customB);
+            uint8_t baseId = (sd.girlfriend.nextHairColorId <= 19) ? sd.girlfriend.nextHairColorId : sd.girlfriend.hairColorId;
+            bool isNativeTuned = nlpp::Dict::detectNativeHairTuneSteps(
+                sd.girlfriend.heroine, s_customR, s_customG, s_customB,
+                sd.girlfriend.hairColorActive, baseId) > 0;
+            uint8_t matchedId = isNativeTuned ? baseId : nlpp::Dict::matchClosestColorId(s_customR, s_customG, s_customB);
             std::string matchedColorName = nlpp::getCleanColorName(sd.girlfriend.heroine, matchedId);
-            snprintf(buf, sizeof(buf), "%s: %s", getTxt("匹配发色"), matchedColorName.c_str());
+            if (isNativeTuned)
+                snprintf(buf, sizeof(buf), "%s: %s (%s)", getTxt("匹配发色"), matchedColorName.c_str(), getTxt("微调发色"));
+            else
+                snprintf(buf, sizeof(buf), "%s: %s", getTxt("匹配发色"), matchedColorName.c_str());
             gfx::drawText(buf, 20, 152, GFX_DEPTH_DEFAULT, 0.5f, gfx::txtCont);
 
             std::string hlDesc = nlpp::Dict::getColorHighlightDesc(matchedId);

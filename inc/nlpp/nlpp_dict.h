@@ -38,6 +38,8 @@ namespace nlpp
         static uint8_t resolveHairColorId(HeroineID heroine, uint8_t r, uint8_t g, uint8_t b,
                                            uint8_t val54c, uint8_t val50b, uint8_t val50a);
         static bool isCustomHairColor(HeroineID heroine, uint8_t r, uint8_t g, uint8_t b, uint8_t val54c);
+        static int detectNativeHairTuneSteps(HeroineID heroine, uint8_t r, uint8_t g, uint8_t b,
+                                             uint8_t val54c, uint8_t baseColorId);
 
         // Hair styles
         static const std::vector<HairStyleDef> &getAvailableStyles(HeroineID heroine, uint8_t hairLength);

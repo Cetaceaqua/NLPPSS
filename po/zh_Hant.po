@@ -929,3 +929,6 @@ msgstr "預設存檔槽位"
 
 msgid "默认存档类型"
 msgstr "預設存檔類型"
+
+msgid "微调发色"
+msgstr "微調髮色"

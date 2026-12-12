@@ -2,6 +2,7 @@
 #include "ui.h"
 #include <cstdio>
 #include <cstring>
+#include <cmath>
 #include <algorithm>
 #include <unordered_set>
 
@@ -612,6 +613,122 @@ namespace nlpp
         }
 
         return true;
+    }
+
+    static void applyNativeHsvOffset(uint8_t inR, uint8_t inG, uint8_t inB,
+                                     float dH, float dS, float dV,
+                                     uint8_t &outR, uint8_t &outG, uint8_t &outB)
+    {
+        float rf = inR / 255.0f;
+        float gf = inG / 255.0f;
+        float bf = inB / 255.0f;
+
+        float cmax = std::max({rf, gf, bf});
+        float cmin = std::min({rf, gf, bf});
+        float delta = cmax - cmin;
+
+        float h = 0.0f;
+        if (delta > 1e-6f)
+        {
+            if (cmax == rf)
+                h = 60.0f * fmodf((gf - bf) / delta, 6.0f);
+            else if (cmax == gf)
+                h = 60.0f * (((bf - rf) / delta) + 2.0f);
+            else
+                h = 60.0f * (((rf - gf) / delta) + 4.0f);
+            if (h < 0.0f) h += 360.0f;
+        }
+        float s = (cmax > 1e-6f) ? (delta / cmax) : 0.0f;
+        float v = cmax;
+
+        h = fmodf(h + dH, 360.0f);
+        if (h < 0.0f) h += 360.0f;
+        s = std::clamp(s + dS, 0.0f, 1.0f);
+        v = std::clamp(v + dV, 0.0f, 1.0f);
+
+        float c = v * s;
+        float x = c * (1.0f - fabsf(fmodf(h / 60.0f, 2.0f) - 1.0f));
+        float m = v - c;
+
+        float r1 = 0.0f, g1 = 0.0f, b1 = 0.0f;
+        if (h < 60.0f)       { r1 = c; g1 = x; b1 = 0.0f; }
+        else if (h < 120.0f) { r1 = x; g1 = c; b1 = 0.0f; }
+        else if (h < 180.0f) { r1 = 0.0f; g1 = c; b1 = x; }
+        else if (h < 240.0f) { r1 = 0.0f; g1 = x; b1 = c; }
+        else if (h < 300.0f) { r1 = x; g1 = 0.0f; b1 = c; }
+        else                 { r1 = c; g1 = 0.0f; b1 = x; }
+
+        outR = (uint8_t)std::clamp((int)lroundf((r1 + m) * 255.0f), 0, 255);
+        outG = (uint8_t)std::clamp((int)lroundf((g1 + m) * 255.0f), 0, 255);
+        outB = (uint8_t)std::clamp((int)lroundf((b1 + m) * 255.0f), 0, 255);
+    }
+
+    int Dict::detectNativeHairTuneSteps(HeroineID heroine, uint8_t r, uint8_t g, uint8_t b,
+                                        uint8_t val54c, uint8_t baseColorId)
+    {
+        if (!isCustomHairColor(heroine, r, g, b, val54c))
+            return 0;
+
+        uint8_t baseR = 0, baseG = 0, baseB = 0;
+        if (baseColorId == 0)
+        {
+            getDefaultHairRGB(heroine, baseR, baseG, baseB);
+        }
+        else if (baseColorId <= 19)
+        {
+            const auto &p = s_hairColors[baseColorId];
+            baseR = p.r;
+            baseG = p.g;
+            baseB = p.b;
+        }
+        else
+        {
+            return 0;
+        }
+
+        // 8 native HSV fine-tuning offsets from sub_281FA4 (cases 527..530, 534..537)
+        static const float kSteps[8][3] = {
+            {  0.0f,  0.0f,  0.1f },
+            {  0.0f,  0.0f, -0.1f },
+            {  0.0f,  0.1f,  0.0f },
+            {  0.0f, -0.1f,  0.0f },
+            { 10.0f,  0.0f,  0.0f },
+            {-10.0f,  0.0f,  0.0f },
+            { 20.0f,  0.0f,  0.0f },
+            {-20.0f,  0.0f,  0.0f },
+        };
+
+        uint8_t step1[8][3];
+        for (int i = 0; i < 8; ++i)
+        {
+            applyNativeHsvOffset(baseR, baseG, baseB, kSteps[i][0], kSteps[i][1], kSteps[i][2],
+                                 step1[i][0], step1[i][1], step1[i][2]);
+            if (abs((int)step1[i][0] - (int)r) <= 1 &&
+                abs((int)step1[i][1] - (int)g) <= 1 &&
+                abs((int)step1[i][2] - (int)b) <= 1)
+            {
+                return 1;
+            }
+        }
+
+        for (int i = 0; i < 8; ++i)
+        {
+            for (int j = 0; j < 8; ++j)
+            {
+                uint8_t r2 = 0, g2 = 0, b2 = 0;
+                applyNativeHsvOffset(step1[i][0], step1[i][1], step1[i][2],
+                                     kSteps[j][0], kSteps[j][1], kSteps[j][2],
+                                     r2, g2, b2);
+                if (abs((int)r2 - (int)r) <= 1 &&
+                    abs((int)g2 - (int)g) <= 1 &&
+                    abs((int)b2 - (int)b) <= 1)
+                {
+                    return 2;
+                }
+            }
+        }
+
+        return 0;
     }
 
     std::string Dict::getColorHighlightDesc(uint8_t colorId)
